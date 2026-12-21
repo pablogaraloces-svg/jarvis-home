@@ -51,12 +51,34 @@ h2{margin:0;font-size:clamp(12px,1.9vh,16px);letter-spacing:.22em;color:var(--su
 .rejilla{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4vh}
 .modo{min-height:max(48px,7vh);border-radius:14px;border:1px solid rgba(94,231,255,.3);background:transparent;font-size:clamp(14px,2.3vh,19px);font-weight:700;letter-spacing:.06em;color:var(--texto)}
 .modo:active,.modo.pulsado{background:rgba(94,231,255,.2);border-color:var(--cian);color:var(--blanco)}
-.directo{flex:1;min-height:0}
+.directo{flex-shrink:0}
 .rejilla3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4vh}
 .acceso{min-height:max(52px,7.5vh);border-radius:14px;border:1px solid rgba(94,231,255,.18);background:rgba(94,231,255,.03);color:#6F8F9E;font-size:clamp(12px,1.9vh,15px);font-weight:700;letter-spacing:.08em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .nota{font-size:clamp(11px,1.6vh,13px);color:#7E9EAD}
 .apagar{flex-shrink:0;min-height:max(50px,7vh);border-radius:18px;border:1px solid var(--rojo);background:rgba(255,107,107,.1);color:#FFB3B3;font-size:clamp(16px,2.6vh,20px);font-weight:700;letter-spacing:.3em}
 .apagar:active{background:rgba(255,107,107,.25)}
+.fecha{text-transform:uppercase;letter-spacing:.1em}
+.tiempo{flex:1;min-height:0;overflow:hidden}
+.tiempo-fila{display:flex;align-items:center;gap:1.6vw;flex:1;min-height:0}
+.icono-tiempo{width:min(15vh,120px);aspect-ratio:1;flex-shrink:0}
+.icono-tiempo svg{width:100%;height:100%;overflow:visible}
+.temp{font-size:clamp(40px,8vh,72px);font-weight:700;color:var(--blanco);line-height:1}
+.desc{font-size:clamp(15px,2.4vh,20px);font-weight:700;letter-spacing:.06em;color:var(--texto);margin-top:4px}
+.extra{font-size:clamp(11px,1.6vh,14px);color:var(--suave);margin-top:6px;line-height:1.5}
+.anim{transform-box:fill-box;transform-origin:center}
+.rayos{animation:girar 14s linear infinite}
+.flota{animation:flotar 6s ease-in-out infinite}
+.gota{animation:caer 1.1s linear infinite}
+.copo{animation:copo 2.6s linear infinite}
+.chispa{animation:chispa 4s linear infinite}
+.brilla{animation:brillar 4s ease-in-out infinite}
+@keyframes girar{to{transform:rotate(360deg)}}
+@keyframes flotar{50%{transform:translateX(7px)}}
+@keyframes caer{0%{transform:translateY(-8px);opacity:0}25%{opacity:1}100%{transform:translateY(16px);opacity:0}}
+@keyframes copo{0%{transform:translate(0,-8px);opacity:0}25%{opacity:1}100%{transform:translate(4px,18px);opacity:0}}
+@keyframes chispa{0%,86%,100%{opacity:0}88%,92%{opacity:1}90%{opacity:.3}}
+@keyframes brillar{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.rayos,.flota,.gota,.copo,.chispa,.brilla{animation:none}}
 .aviso{position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);background:#10202B;border:1px solid var(--cian);color:var(--blanco);padding:14px 22px;border-radius:14px;font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:80vw;text-align:center}
 .aviso.ver{opacity:1}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -75,7 +97,7 @@ h2{margin:0;font-size:clamp(12px,1.9vh,16px);letter-spacing:.22em;color:var(--su
       </div>
     </div>
     <div class="dcha r">
-      <div class="estado"><span class="punto" id="punto"></span><span id="estadoTxt">FUNCIONA SIN EL PC</span></div>
+      <div class="estado"><span class="punto" id="punto"></span><span id="estadoTxt" class="fecha"></span></div>
       <div class="reloj" id="reloj">--:--</div>
     </div>
   </header>
@@ -86,6 +108,17 @@ h2{margin:0;font-size:clamp(12px,1.9vh,16px);letter-spacing:.22em;color:var(--su
       <div class="panel">
         <h2 class="r">PROTOCOLOS</h2>
         <div class="rejilla" id="modos"></div>
+      </div>
+      <div class="panel tiempo" aria-label="El tiempo en Bertamiráns">
+        <h2 class="r">EL TIEMPO · BERTAMIRÁNS</h2>
+        <div class="tiempo-fila">
+          <div class="icono-tiempo" id="iconoTiempo" aria-hidden="true"></div>
+          <div>
+            <div class="temp r" id="temp">--°</div>
+            <div class="desc r" id="desc">Cargando…</div>
+            <div class="extra" id="extra"></div>
+          </div>
+        </div>
       </div>
       <div class="panel directo">
         <h2 class="r">DIRECTO · SOLO CON EL PC ENCENDIDO</h2>
@@ -114,6 +147,7 @@ const C = 339.3;
 const API = location.protocol === "https:" ? "http://127.0.0.1:8765" : "";
 let estado = {luces: {}, nombres: {}};
 let ocupado = 0;
+let sinConexion = false;
 
 const $ = (id) => document.getElementById(id);
 function aviso(t) { const a = $("aviso"); a.textContent = t; a.classList.add("ver"); clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove("ver"), 3500); }
@@ -195,18 +229,76 @@ async function leer() {
     estado = d;
     pintarModos(d.modos);
     pintarLuces();
-    $("estadoTxt").textContent = "FUNCIONA SIN EL PC";
+    sinConexion = false;
+    reloj();
   } catch (e) {
     $("punto").style.background = "#FF6B6B";
+    sinConexion = true;
     $("estadoTxt").textContent = "ABRE TERMUX PARA ENCENDER JARVIS";
   }
 }
 
-function reloj() { const d = new Date(); $("reloj").textContent = d.toLocaleTimeString("es-ES", {hour: "2-digit", minute: "2-digit"}); }
+function reloj() {
+  const d = new Date();
+  $("reloj").textContent = d.toLocaleTimeString("es-ES", {hour: "2-digit", minute: "2-digit"});
+  if (!sinConexion) $("estadoTxt").textContent = d.toLocaleDateString("es-ES", {weekday: "long", day: "numeric", month: "long"});
+}
+
+// ---------- El tiempo (Open-Meteo, gratis y sin clave) ----------
+const TIEMPO_URL = "https://api.open-meteo.com/v1/forecast?latitude=42.86&longitude=-8.65"
+  + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day"
+  + "&daily=temperature_2m_max,temperature_2m_min&timezone=Europe%2FMadrid&forecast_days=1";
+const NUBE = '<g fill="#BFD7E3"><circle cx="40" cy="58" r="14"/><circle cx="56" cy="50" r="18"/><circle cx="71" cy="60" r="11"/><rect x="30" y="58" width="50" height="13" rx="6.5"/></g>';
+const SOL = (cx, cy, r) => {
+  let rayos = "";
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4, x1 = cx + Math.cos(a) * (r + 6), y1 = cy + Math.sin(a) * (r + 6), x2 = cx + Math.cos(a) * (r + 14), y2 = cy + Math.sin(a) * (r + 14);
+    rayos += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
+  }
+  return `<g class="anim rayos" stroke="#FFC14D" stroke-width="4" stroke-linecap="round">${rayos}</g><circle cx="${cx}" cy="${cy}" r="${r}" fill="#FFC14D"/>`;
+};
+const LUNA = '<g class="brilla"><circle cx="50" cy="48" r="22" fill="#DDEBFF"/><circle cx="62" cy="40" r="20" fill="#050B14"/></g>';
+const ICONOS = {
+  sol: SOL(50, 50, 18),
+  luna: LUNA,
+  solnube: '<g transform="translate(-12,-14) scale(.8)">' + SOL(50, 50, 16) + '</g><g class="anim flota">' + NUBE + '</g>',
+  nubes: '<g class="anim flota">' + NUBE + '</g>',
+  niebla: '<g stroke="#9FB6C2" stroke-width="5" stroke-linecap="round"><line class="anim flota" x1="22" y1="40" x2="70" y2="40"/><line x1="30" y1="54" x2="80" y2="54"/><line class="anim flota" x1="20" y1="68" x2="66" y2="68"/></g>',
+  lluvia: NUBE + '<g stroke="#5EE7FF" stroke-width="3.5" stroke-linecap="round"><line class="anim gota" x1="40" y1="78" x2="37" y2="86"/><line class="anim gota" style="animation-delay:.35s" x1="54" y1="78" x2="51" y2="86"/><line class="anim gota" style="animation-delay:.7s" x1="68" y1="78" x2="65" y2="86"/></g>',
+  nieve: NUBE + '<g fill="#EAFBFF"><circle class="anim copo" cx="40" cy="82" r="3"/><circle class="anim copo" style="animation-delay:.9s" cx="55" cy="82" r="3"/><circle class="anim copo" style="animation-delay:1.7s" cx="69" cy="82" r="3"/></g>',
+  tormenta: NUBE + '<polygon class="chispa" points="54,70 44,88 53,88 47,100 64,82 55,82 60,70" fill="#FFC14D"/>'
+};
+function tipoTiempo(c, dia) {
+  if (c <= 1) return [dia ? "sol" : "luna", c === 0 ? "Despejado" : "Casi despejado"];
+  if (c === 2) return [dia ? "solnube" : "nubes", "Nubes y claros"];
+  if (c === 3) return ["nubes", "Nublado"];
+  if (c === 45 || c === 48) return ["niebla", "Niebla"];
+  if (c >= 51 && c <= 57) return ["lluvia", "Llovizna"];
+  if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) return ["lluvia", c >= 80 ? "Chubascos" : "Lluvia"];
+  if ((c >= 71 && c <= 77) || c === 85 || c === 86) return ["nieve", "Nieve"];
+  if (c >= 95) return ["tormenta", "Tormenta"];
+  return ["nubes", "Variable"];
+}
+async function leerTiempo() {
+  try {
+    const d = await (await fetch(TIEMPO_URL, {cache: "no-store"})).json();
+    const a = d.current, [icono, texto] = tipoTiempo(a.weather_code, a.is_day === 1);
+    $("iconoTiempo").innerHTML = '<svg viewBox="0 0 100 100">' + ICONOS[icono] + '</svg>';
+    $("temp").textContent = Math.round(a.temperature_2m) + "°";
+    $("desc").textContent = texto.toUpperCase();
+    $("extra").innerHTML = "Sensación " + Math.round(a.apparent_temperature) + "° · Máx " + Math.round(d.daily.temperature_2m_max[0])
+      + "° / Mín " + Math.round(d.daily.temperature_2m_min[0]) + "°<br>Viento " + Math.round(a.wind_speed_10m) + " km/h · Humedad "
+      + Math.round(a.relative_humidity_2m) + "%";
+  } catch (e) {
+    $("desc").textContent = "SIN DATOS";
+    $("extra").textContent = "No llego al servicio del tiempo (¿hay internet?)";
+  }
+}
 
 $("apagarTodo").addEventListener("click", (e) => mandar("/api/todo", {encender: false}, e.currentTarget, "Apagar todo"));
 pintarLuces();
 reloj(); setInterval(reloj, 5000);
+leerTiempo(); setInterval(leerTiempo, 10 * 60 * 1000);
 leer(); setInterval(leer, 2000);
 </script>
 </body>
