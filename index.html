@@ -297,6 +297,19 @@ async function leerTiempo() {
 
 $("apagarTodo").addEventListener("click", (e) => mandar("/api/todo", {encender: false}, e.currentTarget, "Apagar todo"));
 pintarLuces();
+// ---------- Actualización automática (solo en la app instalada) ----------
+const VERSION = "2026-12-21.4";
+async function comprobarVersion() {
+  if (location.protocol !== "https:") return;
+  try {
+    const r = await fetch("version.json?t=" + Date.now(), {cache: "no-store"});
+    const v = (await r.json()).version;
+    if (v && v !== VERSION) location.replace(location.pathname + "?v=" + encodeURIComponent(v));
+  } catch (e) {}
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) comprobarVersion(); });
+comprobarVersion(); setInterval(comprobarVersion, 2 * 60 * 1000);
+
 reloj(); setInterval(reloj, 5000);
 leerTiempo(); setInterval(leerTiempo, 10 * 60 * 1000);
 leer(); setInterval(leer, 2000);
