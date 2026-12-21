@@ -241,7 +241,7 @@ async function leer() {
 function reloj() {
   const d = new Date();
   $("reloj").textContent = d.toLocaleTimeString("es-ES", {hour: "2-digit", minute: "2-digit"});
-  if (!sinConexion) $("estadoTxt").textContent = d.toLocaleDateString("es-ES", {weekday: "long", day: "numeric", month: "long"});
+  if (!sinConexion) $("estadoTxt").textContent = d.toLocaleDateString("es-ES", {weekday: "long", day: "numeric", month: "long", year: "numeric"});
 }
 
 // ---------- El tiempo (Open-Meteo, gratis y sin clave) ----------
