@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#050B14">
+<title>JARVIS Home</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{--cian:#5EE7FF;--texto:#D8F6FF;--suave:#8FB4C4;--blanco:#EAFBFF;--fondo:#050B14;--rojo:#FF6B6B}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--fondo);color:var(--texto);font-family:Inter,system-ui,sans-serif;overflow:hidden;user-select:none}
+button{font:inherit;cursor:pointer;color:inherit}
+.hud{height:100vh;height:100dvh;padding:3.2vh 2.8vw;display:flex;flex-direction:column;gap:2.6vh;position:relative}
+.aro{position:absolute;border-radius:50%;pointer-events:none}
+.aro1{right:-14vw;top:-14vw;width:42vw;height:42vw;border:1px solid rgba(94,231,255,.12)}
+.aro2{right:-9vw;top:-9vw;width:32vw;height:32vw;border:1px dashed rgba(94,231,255,.16)}
+.r{font-family:Rajdhani,system-ui,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;position:relative}
+.marca{display:flex;align-items:center;gap:1.2vw}
+h1{margin:0;font-weight:700;font-size:clamp(22px,3.6vh,34px);letter-spacing:.35em;color:var(--cian)}
+.sub{font-size:clamp(11px,1.6vh,14px);color:var(--suave);letter-spacing:.05em}
+.dcha{display:flex;align-items:center;gap:2vw}
+.estado{display:flex;align-items:center;gap:8px;font-size:clamp(12px,1.9vh,16px);color:var(--suave)}
+.punto{width:9px;height:9px;border-radius:50%;background:#3DF5A6}
+.reloj{font-size:clamp(30px,5.6vh,52px);font-weight:600;color:var(--blanco);letter-spacing:.06em}
+main{flex:1;min-height:0;display:flex;gap:2vw;position:relative}
+.luces{flex:1.55;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:2.2vh}
+.luz{min-height:0;overflow:hidden;border-radius:18px;border:1px solid rgba(94,231,255,.18);background:rgba(255,255,255,.02);padding:2.4vh 1.8vw;display:flex;align-items:center;gap:1.8vw;text-align:left;transition:background .25s,border-color .25s}
+.luz:active{transform:scale(.985)}
+.luz.on{border-color:rgba(94,231,255,.5);background:rgba(94,231,255,.08)}
+.luz.nada{opacity:.55}
+.dial{position:relative;width:min(13vh,10vw);aspect-ratio:1;flex-shrink:0}
+.dial svg{width:100%;height:100%}
+.dial .arco{transition:stroke-dasharray .35s ease}
+.dial .centro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dial .v{font-size:clamp(22px,4vh,38px);font-weight:700;color:#6F8F9E}
+.luz.on .dial .v{color:var(--blanco)}
+.dial .k{font-size:clamp(9px,1.3vh,11px);letter-spacing:.2em;color:var(--suave)}
+.info{display:flex;flex-direction:column;gap:1vh;min-width:0}
+.nombre{font-size:clamp(18px,3.1vh,28px);font-weight:700;letter-spacing:.04em;color:var(--blanco)}
+.det{font-size:clamp(11px,1.6vh,14px);color:var(--suave)}
+.pastilla{align-self:flex-start;min-height:44px;display:flex;align-items:center;padding:0 18px;border-radius:22px;border:1px solid rgba(94,231,255,.3);font-size:clamp(13px,2vh,16px);font-weight:700;letter-spacing:.15em;color:var(--suave)}
+.luz.on .pastilla{border-color:var(--cian);background:rgba(94,231,255,.18);color:var(--blanco)}
+aside{flex:1;display:flex;flex-direction:column;gap:2.2vh;min-width:0}
+.panel{border:1px solid rgba(94,231,255,.25);border-radius:18px;padding:1.8vh 1.6vw;display:flex;flex-direction:column;gap:1.3vh}
+h2{margin:0;font-size:clamp(12px,1.9vh,16px);letter-spacing:.22em;color:var(--suave);font-weight:600}
+.rejilla{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4vh}
+.modo{min-height:max(48px,7vh);border-radius:14px;border:1px solid rgba(94,231,255,.3);background:transparent;font-size:clamp(14px,2.3vh,19px);font-weight:700;letter-spacing:.06em;color:var(--texto)}
+.modo:active,.modo.pulsado{background:rgba(94,231,255,.2);border-color:var(--cian);color:var(--blanco)}
+.directo{flex:1;min-height:0}
+.rejilla3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4vh}
+.acceso{min-height:max(52px,7.5vh);border-radius:14px;border:1px solid rgba(94,231,255,.18);background:rgba(94,231,255,.03);color:#6F8F9E;font-size:clamp(12px,1.9vh,15px);font-weight:700;letter-spacing:.08em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.nota{font-size:clamp(11px,1.6vh,13px);color:#7E9EAD}
+.apagar{flex-shrink:0;min-height:max(50px,7vh);border-radius:18px;border:1px solid var(--rojo);background:rgba(255,107,107,.1);color:#FFB3B3;font-size:clamp(16px,2.6vh,20px);font-weight:700;letter-spacing:.3em}
+.apagar:active{background:rgba(255,107,107,.25)}
+.aviso{position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);background:#10202B;border:1px solid var(--cian);color:var(--blanco);padding:14px 22px;border-radius:14px;font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:80vw;text-align:center}
+.aviso.ver{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="hud">
+  <div class="aro aro1" aria-hidden="true"></div>
+  <div class="aro aro2" aria-hidden="true"></div>
+  <header>
+    <div class="marca">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="#5EE7FF" stroke-width="2"/><circle cx="20" cy="20" r="9" fill="none" stroke="#5EE7FF" stroke-width="2" stroke-dasharray="4 3"/><circle cx="20" cy="20" r="3" fill="#5EE7FF"/></svg>
+      <div>
+        <h1 class="r">J.A.R.V.I.S · HOME</h1>
+        <div class="sub" id="saludo">Conectando con los enchufes…</div>
+      </div>
+    </div>
+    <div class="dcha r">
+      <div class="estado"><span class="punto" id="punto"></span><span id="estadoTxt">FUNCIONA SIN EL PC</span></div>
+      <div class="reloj" id="reloj">--:--</div>
+    </div>
+  </header>
+
+  <main>
+    <section class="luces" id="luces" aria-label="Luces"></section>
+    <aside>
+      <div class="panel">
+        <h2 class="r">PROTOCOLOS</h2>
+        <div class="rejilla" id="modos"></div>
+      </div>
+      <div class="panel directo">
+        <h2 class="r">DIRECTO · SOLO CON EL PC ENCENDIDO</h2>
+        <div class="rejilla3">
+          <button class="acceso r" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>ESCENAS</button>
+          <button class="acceso r" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 11V7a2 2 0 0 1 4 0v4M11 10V5a2 2 0 0 1 4 0v6M15 9a2 2 0 0 1 4 0v4a7 7 0 0 1-14 0v-2"/></svg>APLAUSOS</button>
+          <button class="acceso r" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg>VOZ CHAT</button>
+        </div>
+        <div class="nota">Próximamente: esta parte hablará con OBS cuando el PC esté encendido.</div>
+      </div>
+      <button class="apagar r" id="apagarTodo">APAGAR TODO</button>
+    </aside>
+  </main>
+</div>
+<div class="aviso" id="aviso" role="status"></div>
+
+<script>
+const LUCES = [
+  {id: "directo", nombre: "LUZ DIRECTO"},
+  {id: "salon", nombre: "SALÓN"},
+  {id: "lectora", nombre: "LECTORA"},
+  {id: "mesa", nombre: "LÁMPARA DE MESA"}
+];
+const C = 339.3;
+// En la app instalada (GitHub Pages) se habla con el servidor de la propia tablet
+const API = location.protocol === "https:" ? "http://127.0.0.1:8765" : "";
+let estado = {luces: {}, nombres: {}};
+let ocupado = 0;
+
+const $ = (id) => document.getElementById(id);
+function aviso(t) { const a = $("aviso"); a.textContent = t; a.classList.add("ver"); clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove("ver"), 3500); }
+
+function pintarLuces() {
+  const caja = $("luces");
+  if (!caja.children.length) {
+    for (const l of LUCES) {
+      const b = document.createElement("button");
+      b.className = "luz";
+      b.id = "luz-" + l.id;
+      b.innerHTML = `<div class="dial"><svg viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="54" fill="none" stroke="rgba(94,231,255,.12)" stroke-width="10"/><circle class="arco" cx="66" cy="66" r="54" fill="none" stroke="#5EE7FF" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 ${C}" transform="rotate(-90 66 66)"/><circle cx="66" cy="66" r="40" fill="none" stroke="rgba(94,231,255,.18)" stroke-dasharray="2 4"/></svg><div class="centro r"><span class="v">--</span><span class="k">ESTADO</span></div></div><div class="info"><div class="nombre r">${l.nombre}</div><div class="det"></div><div class="pastilla r">…</div></div>`;
+      b.addEventListener("click", () => pulsarLuz(l.id));
+      caja.appendChild(b);
+    }
+  }
+  for (const l of LUCES) {
+    const b = $("luz-" + l.id), v = estado.luces[l.id], alias = estado.nombres[l.id];
+    b.classList.toggle("on", v === true);
+    b.classList.toggle("nada", v === null || v === undefined);
+    const arco = b.querySelector(".arco");
+    arco.setAttribute("stroke-dasharray", (v === true ? C : 0) + " " + C);
+    arco.setAttribute("stroke-opacity", v === true ? "1" : "0");
+    b.querySelector(".v").textContent = v === true ? "ON" : v === false ? "OFF" : "--";
+    b.querySelector(".pastilla").textContent = v === true ? "ENCENDIDA" : v === false ? "APAGADA" : "SIN RESPUESTA";
+    b.querySelector(".det").textContent = alias ? "Enchufe Tapo · " + alias : "No encuentro este enchufe";
+    b.setAttribute("aria-label", l.nombre + ": " + b.querySelector(".pastilla").textContent + ". Pulsa para cambiar");
+  }
+  const enc = LUCES.filter(l => estado.luces[l.id] === true).length;
+  const sin = LUCES.filter(l => estado.luces[l.id] == null).length;
+  $("saludo").textContent = estado.error ? estado.error
+    : saludo() + ", Pablo · " + (enc === 0 ? "todo apagado" : enc === 1 ? "1 luz encendida" : enc + " luces encendidas")
+      + (sin ? " · " + sin + " sin respuesta" : "");
+  $("punto").style.background = estado.error ? "#FF6B6B" : sin === LUCES.length ? "#FFB547" : "#3DF5A6";
+}
+
+function pintarModos(modos) {
+  const caja = $("modos");
+  if (caja.dataset.hecho || !modos || !modos.length) return;
+  caja.dataset.hecho = "1";
+  for (const m of modos) {
+    const b = document.createElement("button");
+    b.className = "modo r";
+    b.textContent = m.nombre;
+    b.addEventListener("click", () => mandar("/api/modo/" + m.id, {}, b, m.nombre));
+    caja.appendChild(b);
+  }
+}
+
+function saludo() { const h = new Date().getHours(); return h < 13 ? "Buenos días" : h < 21 ? "Buenas tardes" : "Buenas noches"; }
+
+async function mandar(ruta, cuerpo, boton, texto) {
+  ocupado++;
+  if (boton) boton.classList.add("pulsado");
+  try {
+    const r = await fetch(API + ruta, {method: "POST", headers: {"Content-Type": "application/json", "X-Jarvis": "1"}, body: JSON.stringify(cuerpo || {})});
+    const d = await r.json();
+    if (d.error) aviso(d.error); else { Object.assign(estado, d); if (texto) aviso(texto + " activado"); }
+  } catch (e) {
+    aviso("JARVIS no responde: abre Termux un momento para encenderlo y vuelve.");
+  } finally {
+    ocupado--;
+    if (boton) setTimeout(() => boton.classList.remove("pulsado"), 300);
+    pintarLuces();
+  }
+}
+
+function pulsarLuz(id) {
+  const v = estado.luces[id];
+  if (v === true || v === false) { estado.luces[id] = !v; pintarLuces(); }
+  mandar("/api/luz/" + id, {accion: "alternar"});
+}
+
+async function leer() {
+  if (ocupado) return;
+  try {
+    const d = await (await fetch(API + "/api/estado", {cache: "no-store"})).json();
+    if (ocupado) return;
+    estado = d;
+    pintarModos(d.modos);
+    pintarLuces();
+    $("estadoTxt").textContent = "FUNCIONA SIN EL PC";
+  } catch (e) {
+    $("punto").style.background = "#FF6B6B";
+    $("estadoTxt").textContent = "ABRE TERMUX PARA ENCENDER JARVIS";
+  }
+}
+
+function reloj() { const d = new Date(); $("reloj").textContent = d.toLocaleTimeString("es-ES", {hour: "2-digit", minute: "2-digit"}); }
+
+$("apagarTodo").addEventListener("click", (e) => mandar("/api/todo", {encender: false}, e.currentTarget, "Apagar todo"));
+pintarLuces();
+reloj(); setInterval(reloj, 5000);
+leer(); setInterval(leer, 2000);
+</script>
+</body>
+</html>
