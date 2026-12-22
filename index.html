@@ -145,6 +145,56 @@ h2{margin:0;font-size:clamp(12px,1.9vh,16px);letter-spacing:.22em;color:var(--su
 .apps .tecla{font-size:clamp(11px,1.7vh,14px);letter-spacing:.06em}
 .aviso{position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);background:#10202B;border:1px solid var(--cian);color:var(--blanco);padding:14px 22px;border-radius:14px;font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:80vw;text-align:center}
 .aviso.ver{opacity:1}
+/* ---------- Tablet en vertical: una columna, todo a lo ancho y con scroll si hace falta ---------- */
+@media (orientation:portrait){
+  .hud{padding:2.2vh 4vw;gap:1.6vh}
+  .aro1{right:-30vw;top:-30vw;width:80vw;height:80vw}
+  .aro2{right:-20vw;top:-20vw;width:60vw;height:60vw}
+  header{gap:3vw;align-items:flex-start}
+  .marca{flex-wrap:wrap;gap:1.2vh 3vw;min-width:0}
+  h1{font-size:clamp(20px,2vh,28px);letter-spacing:.18em;white-space:nowrap}
+  .sub{font-size:clamp(11px,1.2vh,14px)}
+  .pestanas{margin-left:0;flex-basis:100%}
+  .dcha{flex-direction:column-reverse;align-items:flex-end;gap:.4vh;flex-shrink:0}
+  .estado{font-size:clamp(10px,1vh,13px);white-space:nowrap}
+  .reloj{font-size:clamp(32px,4.4vh,52px);line-height:1}
+  main{flex-direction:column;gap:1.5vh;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+  main::-webkit-scrollbar{display:none}
+  .luces{flex:none;height:max(300px,31vh);gap:1.6vh}
+  .luz{padding:2vh 3.6vw;gap:3.6vw}
+  .dial{width:min(9vh,13vw)}
+  .nombre{font-size:clamp(17px,2vh,26px);line-height:1.15}
+  .info{gap:.7vh}
+  .det,.pastilla{font-size:clamp(11px,1.3vh,15px)}
+  aside{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5vh}
+  aside>.directo,aside>.apagar,#vistaTele aside>[aria-label="Mando"]{grid-column:1/-1}
+  #vistaTele aside>[aria-label="Mando"]{order:1}
+  .panel{padding:1.5vh 3.6vw;gap:1.1vh}
+  h2{font-size:clamp(12px,1.4vh,16px)}
+  #modos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .modo{min-height:max(52px,5.6vh);font-size:clamp(13px,1.6vh,18px)}
+  .tiempo{flex:none}
+  .tiempo-fila{gap:3vw}
+  .icono-tiempo{width:min(10vh,15vw)}
+  .temp{font-size:clamp(44px,6vh,72px)}
+  .desc{font-size:clamp(15px,1.9vh,20px)}
+  .extra,.nota{font-size:clamp(11px,1.3vh,14px)}
+  .acceso{min-height:max(56px,6vh);font-size:clamp(12px,1.4vh,15px)}
+  .apagar{min-height:max(56px,6vh);font-size:clamp(16px,2vh,20px)}
+  .canales{flex:none}
+  .lista-canales{flex:none;grid-auto-rows:auto;overflow:visible;gap:1.4vh}
+  .canal{min-height:max(96px,9.4vh);padding:1.1vh 2vw;gap:.7vh}
+  .canal .num{width:min(5.6vh,60px)}
+  .canal .nom{font-size:clamp(15px,1.9vh,21px)}
+  .placa{height:min(8vh,84px)}
+  .estado-tele{font-size:clamp(15px,1.9vh,20px)}
+  .botonera{gap:1vh 3vw}
+  .tecla{height:max(46px,4vh);font-size:clamp(13px,1.6vh,17px)}
+  .tecla.ok{width:min(100%,6.4vh);height:auto}
+  .apps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .apps .tecla{font-size:clamp(12px,1.4vh,15px)}
+  .mini{font-size:clamp(12px,1.4vh,15px)}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -673,7 +723,7 @@ setInterval(leerTele, 4000);
 $("apagarTodo").addEventListener("click", (e) => mandar("/api/todo", {encender: false}, e.currentTarget, "Apagar todo"));
 pintarLuces();
 // ---------- Actualización automática (solo en la app instalada) ----------
-const VERSION = "2026-12-22.9";
+const VERSION = "2026-12-22.10";
 async function comprobarVersion() {
   if (location.protocol !== "https:") return;
   try {
