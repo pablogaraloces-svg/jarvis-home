@@ -88,7 +88,8 @@ h2{margin:0;font-size:clamp(12px,1.9vh,16px);letter-spacing:.22em;color:var(--su
 .mini{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(94,231,255,.3);background:transparent;font-size:clamp(12px,1.8vh,15px);font-weight:700;letter-spacing:.14em;color:var(--texto)}
 .mini:active,.mini.activo{background:rgba(94,231,255,.2);border-color:var(--cian);color:var(--blanco)}
 .mini.ok{border-color:#3DF5A6;color:#BFFFE3}
-.lista-canales{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:1.6vh;overflow-y:auto}
+.lista-canales{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:1.6vh;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.lista-canales::-webkit-scrollbar{display:none}
 .canal{position:relative;min-height:max(88px,15vh);border-radius:18px;border:1px solid rgba(94,231,255,.2);background:rgba(255,255,255,.02);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;padding:1.4vh .8vw;text-align:center;transition:background .25s,border-color .25s}
 .canal:active,.canal.pulsado{transform:scale(.97);background:rgba(94,231,255,.14);border-color:var(--cian)}
 .canal.actual{border-color:rgba(94,231,255,.6);background:rgba(94,231,255,.07)}
@@ -104,12 +105,6 @@ h2{margin:0;font-size:clamp(12px,1.9vh,16px);letter-spacing:.22em;color:var(--su
 .tono-jarvis .placa img{filter:grayscale(1) sepia(1) saturate(3.2) hue-rotate(145deg) brightness(1.15) drop-shadow(0 0 6px rgba(94,231,255,.55))}
 .placa img{filter:drop-shadow(0 0 5px rgba(94,231,255,.35))}
 .chapa{position:absolute;top:8px;left:10px;min-width:28px;height:28px;padding:0 6px;border-radius:14px;border:1px solid var(--cian);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--blanco);background:rgba(5,11,20,.7)}
-.mini-img{display:flex;gap:6px;width:100%;align-items:center}
-.mini-img .muestra{width:44px;height:40px;border-radius:8px;border:1px solid rgba(94,231,255,.3);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden}
-.mini-img .muestra img{max-width:90%;max-height:90%}
-.mini-img button{flex:1;min-height:40px;border-radius:10px;border:1px solid rgba(94,231,255,.3);background:transparent;font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--texto)}
-.mini-img .sinimg{flex:0 0 40px}
-.editar select{width:100%;min-height:40px;border-radius:10px;border:1px solid rgba(94,231,255,.35);background:#081524;color:var(--blanco);font:inherit;font-size:clamp(13px,1.9vh,16px);text-align:center;padding:0 6px}
 .fuente{font-size:10px;letter-spacing:.2em;color:var(--suave);font-weight:700}
 .fila-deco{display:flex;align-items:center;gap:10px;font-size:clamp(12px,1.8vh,15px);font-weight:700;letter-spacing:.1em;color:var(--suave)}
 .fila-deco span{flex:1}
@@ -118,20 +113,27 @@ h2{margin:0;font-size:clamp(12px,1.9vh,16px);letter-spacing:.22em;color:var(--su
 .cab-mando{display:flex;align-items:center;justify-content:space-between}
 .etiqueta{position:absolute;top:8px;right:10px;font-size:10px;letter-spacing:.2em;color:#FFC14D;font-weight:700}
 .lista-canales.editando{grid-auto-rows:min-content}
-.editar{gap:.8vh;justify-content:flex-start;min-height:0}
-.editar input{width:100%;min-height:40px;border-radius:10px;border:1px solid rgba(94,231,255,.35);background:#081524;color:var(--blanco);font:inherit;font-size:clamp(14px,2.1vh,17px);text-align:center;padding:0 6px}
-.editar .fila{display:flex;gap:6px;width:100%}
-.editar .fila button{flex:1}
-.editar .fila button{min-width:44px;min-height:40px;border-radius:10px;border:1px solid rgba(94,231,255,.3);background:transparent;font-size:18px;color:var(--texto)}
-.editar .quitar{border-color:rgba(255,107,107,.6)!important;color:#FFB3B3!important}
-.editar label{font-size:10px;letter-spacing:.2em;color:var(--suave)}
+.editar{gap:7px;justify-content:flex-start;min-height:0;padding:10px;overflow:hidden}
+.editar *{min-width:0}
+.editar label{font-size:9px;letter-spacing:.18em;color:var(--suave);align-self:flex-start;margin:0 0 -3px 2px}
+.editar input,.editar select{width:100%;height:36px;border-radius:9px;border:1px solid rgba(94,231,255,.35);background:#081524;color:var(--blanco);font:inherit;font-size:14px;text-align:center;padding:0 4px}
+.editar .doble{display:grid;grid-template-columns:1.6fr 1fr;gap:6px;width:100%}
+.editar .fila,.mini-img{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;align-items:center}
+.editar .fila button,.mini-img button{height:34px;border-radius:9px;border:1px solid rgba(94,231,255,.3);background:transparent;font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--texto);padding:0}
+.mini-img{grid-template-columns:34px minmax(0,1fr) auto}
+.mini-img .sinimg{width:34px!important}
+.mini-img .muestra{width:34px;height:34px;border-radius:8px;border:1px solid rgba(94,231,255,.3);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.mini-img .muestra img{max-width:90%;max-height:90%}
+.editar .fila button,.mini-img button{width:100%}
+.lista-canales.editando .anadir{min-height:64px;height:64px}
+.editar .quitar,.mini-img .sinimg{border-color:rgba(255,107,107,.6)!important;color:#FFB3B3!important}
 .anadir{border-style:dashed;color:var(--suave);font-weight:700;letter-spacing:.14em}
 .estado-tele{display:flex;align-items:center;gap:10px;font-size:clamp(15px,2.4vh,20px);font-weight:700;letter-spacing:.1em;color:var(--blanco)}
 .estado-tele .punto{flex-shrink:0}
 .botonera{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1vh}
-.tecla{min-height:max(44px,5.6vh);border-radius:14px;border:1px solid rgba(94,231,255,.28);background:rgba(94,231,255,.03);font-size:clamp(13px,2vh,17px);font-weight:700;letter-spacing:.08em;color:var(--texto);display:flex;align-items:center;justify-content:center;gap:6px}
+.tecla{min-height:40px;height:min(5.4vh,46px);border-radius:14px;border:1px solid rgba(94,231,255,.28);background:rgba(94,231,255,.03);font-size:clamp(13px,2vh,17px);font-weight:700;letter-spacing:.08em;color:var(--texto);display:flex;align-items:center;justify-content:center;gap:6px}
 .tecla:active,.tecla.pulsado{background:rgba(94,231,255,.22);border-color:var(--cian);color:var(--blanco)}
-.tecla.ok{border-radius:50%;width:min(100%,7vh);aspect-ratio:1;min-height:0;justify-self:center;border-color:var(--cian);color:var(--blanco)}
+.tecla.ok{border-radius:50%;width:min(100%,6vh);height:auto;aspect-ratio:1;min-height:0;justify-self:center;border-color:var(--cian);color:var(--blanco)}
 .tecla.encender{border-color:#3DF5A6;color:#BFFFE3}
 .tecla.apagar-tv{border-color:var(--rojo);color:#FFB3B3}
 .hueco{visibility:hidden}
@@ -460,8 +462,8 @@ function pintarCanales() {
     editando.forEach((c, i) => {
       const t = document.createElement("div");
       t.className = "canal editar";
-      t.innerHTML = `<label>NOMBRE</label><input maxlength="24" aria-label="Nombre del canal"><label>VER EN</label><select aria-label="Dónde se ve el canal"></select>
-        <label>NÚMERO</label><input inputmode="numeric" maxlength="5" aria-label="Número del canal">
+      t.innerHTML = `<label>NOMBRE</label><input maxlength="24" aria-label="Nombre del canal">
+        <label>VER EN · NÚMERO</label><div class="doble"><select aria-label="Dónde se ve el canal"></select><input inputmode="numeric" maxlength="5" aria-label="Número del canal"></div>
         <div class="mini-img"><span class="muestra"></span><button class="elegir">IMAGEN</button><button class="sinimg" aria-label="Quitar imagen">✕</button></div>
         <div class="fila"><button aria-label="Mover antes">◀</button><button aria-label="Mover después">▶</button><button class="quitar" aria-label="Quitar canal">✕</button></div>`;
       const [nombre, numero] = t.querySelectorAll("input");
@@ -665,7 +667,7 @@ setInterval(leerTele, 4000);
 $("apagarTodo").addEventListener("click", (e) => mandar("/api/todo", {encender: false}, e.currentTarget, "Apagar todo"));
 pintarLuces();
 // ---------- Actualización automática (solo en la app instalada) ----------
-const VERSION = "2026-12-22.5";
+const VERSION = "2026-12-22.6";
 async function comprobarVersion() {
   if (location.protocol !== "https:") return;
   try {
