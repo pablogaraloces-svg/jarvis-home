@@ -566,6 +566,7 @@ function pintarApps() {
     b.className = "tecla app";
     b.textContent = a.nombre;
     if (/^#[0-9A-Fa-f]{6}$/.test(a.color || "")) { b.style.color = a.color; b.style.borderColor = a.color + "66"; }
+    if (/^#[0-9A-Fa-f]{6}$/.test(a.texto || "")) b.style.color = a.texto;
     b.addEventListener("click", () => pedirTele("app", {id: a.id}, b).then(d => { if (d) aviso("Abriendo " + a.nombre); }));
     caja.appendChild(b);
   }
@@ -635,7 +636,7 @@ $("decoEnviar").addEventListener("click", async (e) => {
   const d = await pedirDeco("codigo", {codigo: $("codigoDeco").value}, e.currentTarget);
   if (d) { $("cajaCodigo").hidden = true; aviso("¡Emparejado! JARVIS ya maneja el deco de Yoigo"); }
 });
-$("teleEncender").addEventListener("click", (e) => { aviso("Encendiendo la tele…"); pedirTele("encender", {}, e.currentTarget).then(d => { if (d) aviso(d.estado === "on" ? "Tele encendida" : "La tele no ha contestado: revisa «Encendido con móvil»"); }); });
+$("teleEncender").addEventListener("click", (e) => { aviso("Encendiendo la tele y Yoigo…"); pedirTele("encender", {}, e.currentTarget).then(d => { if (d) aviso(d.estado === "on" ? "Tele encendida" : "La tele no ha contestado: revisa «Encendido con móvil»"); }); });
 $("teleApagar").addEventListener("click", (e) => pedirTele("apagar", {}, e.currentTarget).then(d => { if (d) aviso("Tele apagada"); }));
 $("teleVincular").addEventListener("click", (e) => { aviso("Mira la tele y acepta el aviso con el mando (tienes 30 segundos)"); pedirTele("vincular", {}, e.currentTarget).then(d => { if (d) aviso("¡Listo! JARVIS ya puede manejar la tele"); }); });
 $("ajustarCanales").addEventListener("click", async (e) => {
@@ -672,7 +673,7 @@ setInterval(leerTele, 4000);
 $("apagarTodo").addEventListener("click", (e) => mandar("/api/todo", {encender: false}, e.currentTarget, "Apagar todo"));
 pintarLuces();
 // ---------- Actualización automática (solo en la app instalada) ----------
-const VERSION = "2026-12-22.8";
+const VERSION = "2026-12-22.9";
 async function comprobarVersion() {
   if (location.protocol !== "https:") return;
   try {
