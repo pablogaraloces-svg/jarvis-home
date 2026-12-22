@@ -580,19 +580,20 @@ $("teleEncender").addEventListener("click", (e) => { aviso("Encendiendo la tele�
 $("teleApagar").addEventListener("click", (e) => pedirTele("apagar", {}, e.currentTarget).then(d => { if (d) aviso("Tele apagada"); }));
 $("teleVincular").addEventListener("click", (e) => { aviso("Mira la tele y acepta el aviso con el mando (tienes 30 segundos)"); pedirTele("vincular", {}, e.currentTarget).then(d => { if (d) aviso("¡Listo! JARVIS ya puede manejar la tele"); }); });
 $("ajustarCanales").addEventListener("click", async (e) => {
+  const btn = e.currentTarget;  // después de un await, e.currentTarget ya no existe
   if (!editando) {
     editando = tele.canales.map(c => Object.assign({}, c));
-    e.currentTarget.textContent = "GUARDAR"; e.currentTarget.classList.add("ok");
+    btn.textContent = "GUARDAR"; btn.classList.add("ok");
     $("cancelarCanales").hidden = false; $("tonoLogos").hidden = false;
     pintarCanales();
     return;
   }
   const lista = editando.filter(c => c.nombre.trim());
-  const d = await pedirTele("canales", {canales: lista}, e.currentTarget);
+  const d = await pedirTele("canales", {canales: lista}, btn);
   if (!d) return;
   tele.canales = d.canales;
   editando = null;
-  e.currentTarget.textContent = "AJUSTAR"; e.currentTarget.classList.remove("ok");
+  btn.textContent = "AJUSTAR"; btn.classList.remove("ok");
   $("cancelarCanales").hidden = true; $("tonoLogos").hidden = true;
   pintarCanales();
   aviso("Canales guardados");
@@ -612,7 +613,7 @@ setInterval(leerTele, 4000);
 $("apagarTodo").addEventListener("click", (e) => mandar("/api/todo", {encender: false}, e.currentTarget, "Apagar todo"));
 pintarLuces();
 // ---------- Actualización automática (solo en la app instalada) ----------
-const VERSION = "2026-12-22.3";
+const VERSION = "2026-12-22.4";
 async function comprobarVersion() {
   if (location.protocol !== "https:") return;
   try {
