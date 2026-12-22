@@ -137,6 +137,10 @@ h2{margin:0;font-size:clamp(12px,1.9vh,16px);letter-spacing:.22em;color:var(--su
 .tecla.encender{border-color:#3DF5A6;color:#BFFFE3}
 .tecla.apagar-tv{border-color:var(--rojo);color:#FFB3B3}
 .hueco{visibility:hidden}
+.tecla.vol{border-color:rgba(255,181,71,.75);color:#FFE2B0;background:rgba(255,181,71,.06)}
+.tecla.vol:active,.tecla.vol.pulsado{background:rgba(255,181,71,.25);border-color:#FFB547;color:#fff}
+.tecla.can{border-color:rgba(181,108,255,.7);color:#E6D2FF;background:rgba(181,108,255,.06)}
+.tecla.can:active,.tecla.can.pulsado{background:rgba(181,108,255,.25);border-color:#B56CFF;color:#fff}
 .apps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.2vh}
 .apps .tecla{font-size:clamp(11px,1.7vh,14px);letter-spacing:.06em}
 .aviso{position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);background:#10202B;border:1px solid var(--cian);color:var(--blanco);padding:14px 22px;border-radius:14px;font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:80vw;text-align:center}
@@ -224,12 +228,12 @@ h2{margin:0;font-size:clamp(12px,1.9vh,16px);letter-spacing:.22em;color:var(--su
       <div class="panel" aria-label="Mando">
         <div class="cab-mando"><h2 class="r">MANDO</h2><button class="mini r" id="mandoDestino">MANDA A: YOIGO</button></div>
         <div class="botonera r">
-          <button class="tecla" data-tecla="KEY_VOLDOWN" aria-label="Bajar volumen">VOL −</button>
-          <button class="tecla" data-tecla="KEY_MUTE">SILENCIO</button>
-          <button class="tecla" data-tecla="KEY_VOLUP" aria-label="Subir volumen">VOL +</button>
-          <button class="tecla" data-tecla="KEY_CHDOWN" aria-label="Canal anterior">CANAL −</button>
+          <button class="tecla vol" data-tecla="KEY_VOLDOWN" aria-label="Bajar volumen">VOL −</button>
+          <button class="tecla vol" data-tecla="KEY_MUTE">SILENCIO</button>
+          <button class="tecla vol" data-tecla="KEY_VOLUP" aria-label="Subir volumen">VOL +</button>
+          <button class="tecla can" data-tecla="KEY_CHDOWN" aria-label="Canal anterior">CANAL −</button>
           <button class="tecla" data-tecla="KEY_HDMI1" data-solo-tele="1" aria-label="Poner la tele en el deco de Yoigo">YOIGO</button>
-          <button class="tecla" data-tecla="KEY_CHUP" aria-label="Canal siguiente">CANAL +</button>
+          <button class="tecla can" data-tecla="KEY_CHUP" aria-label="Canal siguiente">CANAL +</button>
           <button class="tecla" data-tecla="KEY_RETURN">VOLVER</button>
           <button class="tecla" data-tecla="KEY_UP" aria-label="Arriba">▲</button>
           <button class="tecla" data-tecla="KEY_HOME">INICIO</button>
@@ -667,7 +671,7 @@ setInterval(leerTele, 4000);
 $("apagarTodo").addEventListener("click", (e) => mandar("/api/todo", {encender: false}, e.currentTarget, "Apagar todo"));
 pintarLuces();
 // ---------- Actualización automática (solo en la app instalada) ----------
-const VERSION = "2026-12-22.6";
+const VERSION = "2026-12-22.7";
 async function comprobarVersion() {
   if (location.protocol !== "https:") return;
   try {
