@@ -79,6 +79,43 @@ h2{margin:0;font-size:clamp(12px,1.9vh,16px);letter-spacing:.22em;color:var(--su
 @keyframes chispa{0%,86%,100%{opacity:0}88%,92%{opacity:1}90%{opacity:.3}}
 @keyframes brillar{50%{opacity:.55}}
 @media (prefers-reduced-motion:reduce){.rayos,.flota,.gota,.copo,.chispa,.brilla{animation:none}}
+.pestanas{display:flex;gap:8px;margin-left:1.6vw}
+.pestana{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid rgba(94,231,255,.25);background:transparent;font-size:clamp(13px,1.9vh,16px);font-weight:700;letter-spacing:.18em;color:var(--suave)}
+.pestana[aria-selected="true"]{border-color:var(--cian);background:rgba(94,231,255,.16);color:var(--blanco)}
+[hidden]{display:none!important}
+.canales{flex:1.55;min-width:0}
+.canales .cab{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mini{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(94,231,255,.3);background:transparent;font-size:clamp(12px,1.8vh,15px);font-weight:700;letter-spacing:.14em;color:var(--texto)}
+.mini:active,.mini.activo{background:rgba(94,231,255,.2);border-color:var(--cian);color:var(--blanco)}
+.mini.ok{border-color:#3DF5A6;color:#BFFFE3}
+.lista-canales{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:1.6vh;overflow-y:auto}
+.canal{position:relative;min-height:max(88px,15vh);border-radius:18px;border:1px solid rgba(94,231,255,.2);background:rgba(255,255,255,.02);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;padding:1.4vh .8vw;text-align:center;transition:background .25s,border-color .25s}
+.canal:active,.canal.pulsado{transform:scale(.97);background:rgba(94,231,255,.14);border-color:var(--cian)}
+.canal.actual{border-color:rgba(94,231,255,.6);background:rgba(94,231,255,.07)}
+.canal .num{width:min(8.5vh,64px);aspect-ratio:1;border-radius:50%;border:2px solid var(--cian);display:flex;align-items:center;justify-content:center;font-size:clamp(20px,3.6vh,32px);font-weight:700;color:var(--blanco)}
+.canal.sin .num{border-style:dashed;border-color:#6F8F9E;color:#6F8F9E}
+.canal .nom{font-size:clamp(15px,2.5vh,21px);font-weight:700;letter-spacing:.05em;color:var(--blanco);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.etiqueta{position:absolute;top:8px;right:10px;font-size:10px;letter-spacing:.2em;color:#FFC14D;font-weight:700}
+.lista-canales.editando{grid-auto-rows:min-content}
+.editar{gap:.8vh;justify-content:flex-start;min-height:0}
+.editar input{width:100%;min-height:40px;border-radius:10px;border:1px solid rgba(94,231,255,.35);background:#081524;color:var(--blanco);font:inherit;font-size:clamp(14px,2.1vh,17px);text-align:center;padding:0 6px}
+.editar .fila{display:flex;gap:6px;width:100%}
+.editar .fila button{flex:1}
+.editar .fila button{min-width:44px;min-height:40px;border-radius:10px;border:1px solid rgba(94,231,255,.3);background:transparent;font-size:18px;color:var(--texto)}
+.editar .quitar{border-color:rgba(255,107,107,.6)!important;color:#FFB3B3!important}
+.editar label{font-size:10px;letter-spacing:.2em;color:var(--suave)}
+.anadir{border-style:dashed;color:var(--suave);font-weight:700;letter-spacing:.14em}
+.estado-tele{display:flex;align-items:center;gap:10px;font-size:clamp(15px,2.4vh,20px);font-weight:700;letter-spacing:.1em;color:var(--blanco)}
+.estado-tele .punto{flex-shrink:0}
+.botonera{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1vh}
+.tecla{min-height:max(44px,5.6vh);border-radius:14px;border:1px solid rgba(94,231,255,.28);background:rgba(94,231,255,.03);font-size:clamp(13px,2vh,17px);font-weight:700;letter-spacing:.08em;color:var(--texto);display:flex;align-items:center;justify-content:center;gap:6px}
+.tecla:active,.tecla.pulsado{background:rgba(94,231,255,.22);border-color:var(--cian);color:var(--blanco)}
+.tecla.ok{border-radius:50%;width:min(100%,7vh);aspect-ratio:1;min-height:0;justify-self:center;border-color:var(--cian);color:var(--blanco)}
+.tecla.encender{border-color:#3DF5A6;color:#BFFFE3}
+.tecla.apagar-tv{border-color:var(--rojo);color:#FFB3B3}
+.hueco{visibility:hidden}
+.apps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.2vh}
+.apps .tecla{font-size:clamp(11px,1.7vh,14px);letter-spacing:.06em}
 .aviso{position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);background:#10202B;border:1px solid var(--cian);color:var(--blanco);padding:14px 22px;border-radius:14px;font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:80vw;text-align:center}
 .aviso.ver{opacity:1}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -95,6 +132,10 @@ h2{margin:0;font-size:clamp(12px,1.9vh,16px);letter-spacing:.22em;color:var(--su
         <h1 class="r">J.A.R.V.I.S · HOME</h1>
         <div class="sub" id="saludo">Conectando con los enchufes…</div>
       </div>
+      <div class="pestanas r" role="tablist">
+        <button class="pestana" role="tab" id="tabCasa" aria-selected="true" aria-controls="vistaCasa">CASA</button>
+        <button class="pestana" role="tab" id="tabTele" aria-selected="false" aria-controls="vistaTele">TELE</button>
+      </div>
     </div>
     <div class="dcha r">
       <div class="estado"><span class="punto" id="punto"></span><span id="estadoTxt" class="fecha"></span></div>
@@ -102,7 +143,7 @@ h2{margin:0;font-size:clamp(12px,1.9vh,16px);letter-spacing:.22em;color:var(--su
     </div>
   </header>
 
-  <main>
+  <main id="vistaCasa" role="tabpanel" aria-labelledby="tabCasa">
     <section class="luces" id="luces" aria-label="Luces"></section>
     <aside>
       <div class="panel">
@@ -130,6 +171,54 @@ h2{margin:0;font-size:clamp(12px,1.9vh,16px);letter-spacing:.22em;color:var(--su
         <div class="nota">Próximamente: esta parte hablará con OBS cuando el PC esté encendido.</div>
       </div>
       <button class="apagar r" id="apagarTodo">APAGAR TODO</button>
+    </aside>
+  </main>
+
+  <main id="vistaTele" role="tabpanel" aria-labelledby="tabTele" hidden>
+    <section class="panel canales" aria-label="Canales">
+      <div class="cab">
+        <h2 class="r">MIS CANALES</h2>
+        <div style="display:flex;gap:8px">
+          <button class="mini r" id="cancelarCanales" hidden>CANCELAR</button>
+          <button class="mini r" id="ajustarCanales">AJUSTAR</button>
+        </div>
+      </div>
+      <div class="lista-canales" id="listaCanales"></div>
+    </section>
+    <aside>
+      <div class="panel">
+        <h2 class="r">TELE · SAMSUNG Q70C</h2>
+        <div class="estado-tele r"><span class="punto" id="puntoTele" style="background:#6F8F9E"></span><span id="estadoTele">COMPROBANDO…</span></div>
+        <div class="rejilla">
+          <button class="tecla encender r" id="teleEncender">ENCENDER</button>
+          <button class="tecla apagar-tv r" id="teleApagar">APAGAR</button>
+        </div>
+        <button class="tecla r" id="teleVincular" hidden>VINCULAR CON LA TELE</button>
+      </div>
+      <div class="panel" aria-label="Mando">
+        <h2 class="r">MANDO</h2>
+        <div class="botonera r">
+          <button class="tecla" data-tecla="KEY_VOLDOWN" aria-label="Bajar volumen">VOL −</button>
+          <button class="tecla" data-tecla="KEY_MUTE">SILENCIO</button>
+          <button class="tecla" data-tecla="KEY_VOLUP" aria-label="Subir volumen">VOL +</button>
+          <button class="tecla" data-tecla="KEY_CHDOWN" aria-label="Canal anterior">CANAL −</button>
+          <button class="tecla" data-tecla="KEY_TV" aria-label="Ver la TDT">TDT</button>
+          <button class="tecla" data-tecla="KEY_CHUP" aria-label="Canal siguiente">CANAL +</button>
+          <button class="tecla" data-tecla="KEY_RETURN">VOLVER</button>
+          <button class="tecla" data-tecla="KEY_UP" aria-label="Arriba">▲</button>
+          <button class="tecla" data-tecla="KEY_HOME">INICIO</button>
+          <button class="tecla" data-tecla="KEY_LEFT" aria-label="Izquierda">◀</button>
+          <button class="tecla ok" data-tecla="KEY_ENTER" aria-label="Aceptar">OK</button>
+          <button class="tecla" data-tecla="KEY_RIGHT" aria-label="Derecha">▶</button>
+          <span class="hueco"></span>
+          <button class="tecla" data-tecla="KEY_DOWN" aria-label="Abajo">▼</button>
+          <span class="hueco"></span>
+        </div>
+      </div>
+      <div class="panel" aria-label="Apps de la tele">
+        <h2 class="r">APPS</h2>
+        <div class="apps r" id="appsTele"></div>
+      </div>
     </aside>
   </main>
 </div>
@@ -295,10 +384,161 @@ async function leerTiempo() {
   }
 }
 
+// ---------- La tele ----------
+let tele = {canales: [], apps: []};
+let editando = null;      // copia de la lista mientras se ajusta
+let canalActual = null;
+let teleOcupada = 0;
+
+function verVista(cual) {
+  const enTele = cual === "tele";
+  $("vistaCasa").hidden = enTele;
+  $("vistaTele").hidden = !enTele;
+  $("tabCasa").setAttribute("aria-selected", String(!enTele));
+  $("tabTele").setAttribute("aria-selected", String(enTele));
+  try { localStorage.setItem("jarvisVista", cual); } catch (e) {}
+  if (enTele) leerTele();
+}
+
+async function pedirTele(accion, cuerpo, boton) {
+  teleOcupada++;
+  if (boton) boton.classList.add("pulsado");
+  try {
+    const r = await fetch(API + "/api/tv/" + accion, {method: "POST", headers: {"Content-Type": "application/json", "X-Jarvis": "1"}, body: JSON.stringify(cuerpo || {})});
+    const d = await r.json();
+    if (d.error) { aviso(d.error); return null; }
+    if (d.estado) pintarEstadoTele(d);
+    return d;
+  } catch (e) {
+    aviso("JARVIS no responde: abre Termux un momento y vuelve.");
+    return null;
+  } finally {
+    teleOcupada--;
+    if (boton) setTimeout(() => boton.classList.remove("pulsado"), 250);
+  }
+}
+
+function pintarEstadoTele(d) {
+  tele.estado = d.estado; tele.vinculada = d.vinculada;
+  const textos = {on: ["ENCENDIDA", "#3DF5A6"], standby: ["EN REPOSO", "#FFB547"], apagada: ["APAGADA O SIN WIFI", "#6F8F9E"]};
+  let [t, c] = textos[d.estado] || textos.apagada;
+  if (d.estado === "on" && !d.vinculada) { t = "ENCENDIDA · FALTA DAR PERMISO"; c = "#FFB547"; }
+  $("estadoTele").textContent = t;
+  $("puntoTele").style.background = c;
+  $("teleVincular").hidden = !(d.estado === "on" && !d.vinculada);
+}
+
+function pintarCanales() {
+  const caja = $("listaCanales");
+  caja.innerHTML = "";
+  caja.classList.toggle("editando", !!editando);
+  if (editando) {
+    editando.forEach((c, i) => {
+      const t = document.createElement("div");
+      t.className = "canal editar";
+      t.innerHTML = `<label>NOMBRE</label><input maxlength="24" aria-label="Nombre del canal"><label>NÚMERO EN LA TELE</label><input inputmode="numeric" maxlength="4" aria-label="Número del canal">
+        <div class="fila"><button aria-label="Mover antes">◀</button><button aria-label="Mover después">▶</button><button class="quitar" aria-label="Quitar canal">✕</button></div>`;
+      const [nombre, numero] = t.querySelectorAll("input");
+      nombre.value = c.nombre; numero.value = c.numero || "";
+      nombre.addEventListener("input", () => { c.nombre = nombre.value; });
+      numero.addEventListener("input", () => { numero.value = numero.value.replace(/\D/g, ""); c.numero = numero.value; });
+      const [antes, despues, quitar] = t.querySelectorAll("button");
+      antes.addEventListener("click", () => { if (i > 0) { [editando[i - 1], editando[i]] = [editando[i], editando[i - 1]]; pintarCanales(); } });
+      despues.addEventListener("click", () => { if (i < editando.length - 1) { [editando[i + 1], editando[i]] = [editando[i], editando[i + 1]]; pintarCanales(); } });
+      quitar.addEventListener("click", () => { editando.splice(i, 1); pintarCanales(); });
+      caja.appendChild(t);
+    });
+    const mas = document.createElement("button");
+    mas.className = "canal anadir r";
+    mas.textContent = "+ AÑADIR CANAL";
+    mas.addEventListener("click", () => { editando.push({nombre: "Nuevo", numero: "", grupo: ""}); pintarCanales(); });
+    caja.appendChild(mas);
+    return;
+  }
+  if (!tele.canales.length) { caja.innerHTML = '<div class="nota">Cargando canales…</div>'; return; }
+  for (const c of tele.canales) {
+    const b = document.createElement("button");
+    b.className = "canal r" + (c.numero ? "" : " sin") + (canalActual === c.numero && c.numero ? " actual" : "");
+    b.innerHTML = (c.grupo === "local" ? '<span class="etiqueta">LOCAL</span>' : "") + `<span class="num"></span><span class="nom"></span>`;
+    b.querySelector(".num").textContent = c.numero || "?";
+    b.querySelector(".nom").textContent = c.nombre;
+    b.setAttribute("aria-label", c.nombre + (c.numero ? ", canal " + c.numero : ", sin número"));
+    b.addEventListener("click", async () => {
+      if (!c.numero) { aviso("A " + c.nombre + " le falta el número: pulsa AJUSTAR"); return; }
+      const d = await pedirTele("canal", {numero: c.numero}, b);
+      if (d) { canalActual = c.numero; pintarCanales(); aviso(c.nombre); }
+    });
+    caja.appendChild(b);
+  }
+}
+
+function pintarApps() {
+  const caja = $("appsTele");
+  if (caja.dataset.hecho || !tele.apps.length) return;
+  caja.dataset.hecho = "1";
+  for (const a of tele.apps) {
+    const b = document.createElement("button");
+    b.className = "tecla";
+    b.textContent = a.nombre;
+    b.addEventListener("click", () => pedirTele("app", {id: a.id}, b).then(d => { if (d) aviso("Abriendo " + a.nombre); }));
+    caja.appendChild(b);
+  }
+}
+
+async function leerTele() {
+  if ($("vistaTele").hidden || teleOcupada) return;
+  try {
+    const d = await (await fetch(API + "/api/tv/estado", {cache: "no-store"})).json();
+    if (teleOcupada) return;
+    const cambio = JSON.stringify(d.canales) !== JSON.stringify(tele.canales);
+    tele = Object.assign(tele, d);
+    pintarEstadoTele(d);
+    pintarApps();
+    if (cambio && !editando) pintarCanales();
+  } catch (e) {
+    $("estadoTele").textContent = "ABRE TERMUX PARA ENCENDER JARVIS";
+    $("puntoTele").style.background = "#FF6B6B";
+  }
+}
+
+$("tabCasa").addEventListener("click", () => verVista("casa"));
+$("tabTele").addEventListener("click", () => verVista("tele"));
+document.querySelectorAll("[data-tecla]").forEach(b => b.addEventListener("click", () => pedirTele("tecla", {tecla: b.dataset.tecla}, b)));
+$("teleEncender").addEventListener("click", (e) => { aviso("Encendiendo la tele…"); pedirTele("encender", {}, e.currentTarget).then(d => { if (d) aviso(d.estado === "on" ? "Tele encendida" : "La tele no ha contestado: revisa «Encendido con móvil»"); }); });
+$("teleApagar").addEventListener("click", (e) => pedirTele("apagar", {}, e.currentTarget).then(d => { if (d) aviso("Tele apagada"); }));
+$("teleVincular").addEventListener("click", (e) => { aviso("Mira la tele y acepta el aviso con el mando (tienes 30 segundos)"); pedirTele("vincular", {}, e.currentTarget).then(d => { if (d) aviso("¡Listo! JARVIS ya puede manejar la tele"); }); });
+$("ajustarCanales").addEventListener("click", async (e) => {
+  if (!editando) {
+    editando = tele.canales.map(c => Object.assign({}, c));
+    e.currentTarget.textContent = "GUARDAR"; e.currentTarget.classList.add("ok");
+    $("cancelarCanales").hidden = false;
+    pintarCanales();
+    return;
+  }
+  const lista = editando.filter(c => c.nombre.trim());
+  const d = await pedirTele("canales", {canales: lista}, e.currentTarget);
+  if (!d) return;
+  tele.canales = d.canales;
+  editando = null;
+  e.currentTarget.textContent = "AJUSTAR"; e.currentTarget.classList.remove("ok");
+  $("cancelarCanales").hidden = true;
+  pintarCanales();
+  aviso("Canales guardados");
+});
+$("cancelarCanales").addEventListener("click", () => {
+  editando = null;
+  $("ajustarCanales").textContent = "AJUSTAR"; $("ajustarCanales").classList.remove("ok");
+  $("cancelarCanales").hidden = true;
+  pintarCanales();
+});
+pintarCanales();
+try { if (localStorage.getItem("jarvisVista") === "tele") verVista("tele"); } catch (e) {}
+setInterval(leerTele, 4000);
+
 $("apagarTodo").addEventListener("click", (e) => mandar("/api/todo", {encender: false}, e.currentTarget, "Apagar todo"));
 pintarLuces();
 // ---------- Actualización automática (solo en la app instalada) ----------
-const VERSION = "2026-12-21.4";
+const VERSION = "2026-12-22.1";
 async function comprobarVersion() {
   if (location.protocol !== "https:") return;
   try {
