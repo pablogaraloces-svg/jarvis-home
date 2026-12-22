@@ -109,6 +109,8 @@ h2{margin:0;font-size:clamp(12px,1.9vh,16px);letter-spacing:.22em;color:var(--su
 .mini-img .muestra img{max-width:90%;max-height:90%}
 .mini-img button{flex:1;min-height:40px;border-radius:10px;border:1px solid rgba(94,231,255,.3);background:transparent;font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--texto)}
 .mini-img .sinimg{flex:0 0 40px}
+.editar select{width:100%;min-height:40px;border-radius:10px;border:1px solid rgba(94,231,255,.35);background:#081524;color:var(--blanco);font:inherit;font-size:clamp(13px,1.9vh,16px);text-align:center;padding:0 6px}
+.fuente{font-size:10px;letter-spacing:.2em;color:var(--suave);font-weight:700}
 .etiqueta{position:absolute;top:8px;right:10px;font-size:10px;letter-spacing:.2em;color:#FFC14D;font-weight:700}
 .lista-canales.editando{grid-auto-rows:min-content}
 .editar{gap:.8vh;justify-content:flex-start;min-height:0}
@@ -451,13 +453,20 @@ function pintarCanales() {
     editando.forEach((c, i) => {
       const t = document.createElement("div");
       t.className = "canal editar";
-      t.innerHTML = `<label>NOMBRE</label><input maxlength="24" aria-label="Nombre del canal"><label>NÚMERO EN LA TELE</label><input inputmode="numeric" maxlength="4" aria-label="Número del canal">
+      t.innerHTML = `<label>NOMBRE</label><input maxlength="24" aria-label="Nombre del canal"><label>VER EN</label><select aria-label="Dónde se ve el canal"></select>
+        <label>NÚMERO</label><input inputmode="numeric" maxlength="5" aria-label="Número del canal">
         <div class="mini-img"><span class="muestra"></span><button class="elegir">IMAGEN</button><button class="sinimg" aria-label="Quitar imagen">✕</button></div>
         <div class="fila"><button aria-label="Mover antes">◀</button><button aria-label="Mover después">▶</button><button class="quitar" aria-label="Quitar canal">✕</button></div>`;
       const [nombre, numero] = t.querySelectorAll("input");
       nombre.value = c.nombre; numero.value = c.numero || "";
       nombre.addEventListener("input", () => { c.nombre = nombre.value; });
       numero.addEventListener("input", () => { numero.value = numero.value.replace(/\D/g, ""); c.numero = numero.value; });
+      const sel = t.querySelector("select");
+      for (const [id, f] of [["", {nombre: "LO QUE ESTÉ PUESTO"}], ...Object.entries(tele.fuentes || {})]) {
+        const o = document.createElement("option"); o.value = id; o.textContent = f.nombre || id; sel.appendChild(o);
+      }
+      sel.value = c.fuente || "";
+      sel.addEventListener("change", () => { if (sel.value) c.fuente = sel.value; else delete c.fuente; });
       const muestra = t.querySelector(".muestra");
       if (c.logo) { const im = new Image(); im.src = API + "/logos/" + c.logo; im.alt = ""; muestra.appendChild(im); }
       t.querySelector(".sinimg").hidden = !c.logo;
@@ -482,18 +491,22 @@ function pintarCanales() {
     b.className = "canal r" + (c.numero ? "" : " sin") + (c.logo ? " con-logo" : "") + (canalActual === c.numero && c.numero ? " actual" : "");
     const etiqueta = c.grupo === "local" ? '<span class="etiqueta">LOCAL</span>' : "";
     if (c.logo) {
-      b.innerHTML = etiqueta + `<span class="chapa"></span><span class="placa"><img alt=""></span><span class="nom"></span>`;
+      b.innerHTML = etiqueta + `<span class="chapa"></span><span class="placa"><img alt=""></span><span class="nom"></span><span class="fuente"></span>`;
       b.querySelector(".chapa").textContent = c.numero || "?";
       b.querySelector("img").src = API + "/logos/" + c.logo;
     } else {
-      b.innerHTML = etiqueta + `<span class="num"></span><span class="nom"></span>`;
+      b.innerHTML = etiqueta + `<span class="num"></span><span class="nom"></span><span class="fuente"></span>`;
       b.querySelector(".num").textContent = c.numero || "?";
     }
     b.querySelector(".nom").textContent = c.nombre;
+    const fu = (tele.fuentes || {})[c.fuente];
+    b.querySelector(".fuente").textContent = fu ? fu.nombre : "";
     b.setAttribute("aria-label", c.nombre + (c.numero ? ", canal " + c.numero : ", sin número"));
     b.addEventListener("click", async () => {
       if (!c.numero) { aviso("A " + c.nombre + " le falta el número: pulsa AJUSTAR"); return; }
-      const d = await pedirTele("canal", {numero: c.numero}, b);
+      const fu = (tele.fuentes || {})[c.fuente];
+      if (fu && fu.app) aviso("Abriendo " + fu.nombre + "…");
+      const d = await pedirTele("canal", {numero: c.numero, fuente: c.fuente || ""}, b);
       if (d) { canalActual = c.numero; pintarCanales(); aviso(c.nombre); }
     });
     caja.appendChild(b);
@@ -599,7 +612,7 @@ setInterval(leerTele, 4000);
 $("apagarTodo").addEventListener("click", (e) => mandar("/api/todo", {encender: false}, e.currentTarget, "Apagar todo"));
 pintarLuces();
 // ---------- Actualización automática (solo en la app instalada) ----------
-const VERSION = "2026-12-22.2";
+const VERSION = "2026-12-22.3";
 async function comprobarVersion() {
   if (location.protocol !== "https:") return;
   try {
