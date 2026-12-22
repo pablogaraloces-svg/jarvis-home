@@ -111,6 +111,11 @@ h2{margin:0;font-size:clamp(12px,1.9vh,16px);letter-spacing:.22em;color:var(--su
 .mini-img .sinimg{flex:0 0 40px}
 .editar select{width:100%;min-height:40px;border-radius:10px;border:1px solid rgba(94,231,255,.35);background:#081524;color:var(--blanco);font:inherit;font-size:clamp(13px,1.9vh,16px);text-align:center;padding:0 6px}
 .fuente{font-size:10px;letter-spacing:.2em;color:var(--suave);font-weight:700}
+.fila-deco{display:flex;align-items:center;gap:10px;font-size:clamp(12px,1.8vh,15px);font-weight:700;letter-spacing:.1em;color:var(--suave)}
+.fila-deco span{flex:1}
+.codigo-deco{display:flex;gap:8px}
+.codigo-deco input{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--cian);background:#081524;color:var(--blanco);font:inherit;font-size:20px;letter-spacing:.3em;text-align:center;text-transform:uppercase}
+.cab-mando{display:flex;align-items:center;justify-content:space-between}
 .etiqueta{position:absolute;top:8px;right:10px;font-size:10px;letter-spacing:.2em;color:#FFC14D;font-weight:700}
 .lista-canales.editando{grid-auto-rows:min-content}
 .editar{gap:.8vh;justify-content:flex-start;min-height:0}
@@ -211,15 +216,17 @@ h2{margin:0;font-size:clamp(12px,1.9vh,16px);letter-spacing:.22em;color:var(--su
           <button class="tecla apagar-tv r" id="teleApagar">APAGAR</button>
         </div>
         <button class="tecla r" id="teleVincular" hidden>VINCULAR CON LA TELE</button>
+        <div class="fila-deco r"><span id="estadoDeco">DECO YOIGO · …</span><button class="mini r" id="decoEmparejar" hidden>EMPAREJAR YOIGO</button></div>
+        <div class="codigo-deco" id="cajaCodigo" hidden><input id="codigoDeco" maxlength="6" autocomplete="off" placeholder="CÓDIGO" aria-label="Código que sale en la tele"><button class="mini ok r" id="decoEnviar">ENVIAR</button></div>
       </div>
       <div class="panel" aria-label="Mando">
-        <h2 class="r">MANDO</h2>
+        <div class="cab-mando"><h2 class="r">MANDO</h2><button class="mini r" id="mandoDestino">MANDA A: YOIGO</button></div>
         <div class="botonera r">
           <button class="tecla" data-tecla="KEY_VOLDOWN" aria-label="Bajar volumen">VOL −</button>
           <button class="tecla" data-tecla="KEY_MUTE">SILENCIO</button>
           <button class="tecla" data-tecla="KEY_VOLUP" aria-label="Subir volumen">VOL +</button>
           <button class="tecla" data-tecla="KEY_CHDOWN" aria-label="Canal anterior">CANAL −</button>
-          <button class="tecla" data-tecla="KEY_TV" aria-label="Ver la TDT">TDT</button>
+          <button class="tecla" data-tecla="KEY_HDMI1" data-solo-tele="1" aria-label="Poner la tele en el deco de Yoigo">YOIGO</button>
           <button class="tecla" data-tecla="KEY_CHUP" aria-label="Canal siguiente">CANAL +</button>
           <button class="tecla" data-tecla="KEY_RETURN">VOLVER</button>
           <button class="tecla" data-tecla="KEY_UP" aria-label="Arriba">▲</button>
@@ -565,6 +572,7 @@ async function leerTele() {
     const cambio = JSON.stringify(d.canales) !== JSON.stringify(tele.canales);
     tele = Object.assign(tele, d);
     pintarEstadoTele(d);
+    pintarDeco(d.deco);
     pintarApps();
     if (cambio && !editando) pintarCanales();
   } catch (e) {
@@ -575,7 +583,51 @@ async function leerTele() {
 
 $("tabCasa").addEventListener("click", () => verVista("casa"));
 $("tabTele").addEventListener("click", () => verVista("tele"));
-document.querySelectorAll("[data-tecla]").forEach(b => b.addEventListener("click", () => pedirTele("tecla", {tecla: b.dataset.tecla}, b)));
+// El mando puede mandar las flechas, OK, volver, inicio y canal ± al deco de Yoigo o a la tele
+const TECLAS_DECO = new Set(["KEY_UP", "KEY_DOWN", "KEY_LEFT", "KEY_RIGHT", "KEY_ENTER", "KEY_RETURN", "KEY_HOME", "KEY_CHUP", "KEY_CHDOWN"]);
+let mandoADeco = true;
+try { mandoADeco = localStorage.getItem("jarvisMando") !== "tele"; } catch (e) {}
+function pintarDestino() { $("mandoDestino").textContent = mandoADeco ? "MANDA A: YOIGO" : "MANDA A: TELE"; }
+$("mandoDestino").addEventListener("click", () => { mandoADeco = !mandoADeco; pintarDestino(); try { localStorage.setItem("jarvisMando", mandoADeco ? "deco" : "tele"); } catch (e) {} });
+pintarDestino();
+async function pedirDeco(accion, cuerpo, boton) {
+  teleOcupada++;
+  if (boton) boton.classList.add("pulsado");
+  try {
+    const r = await fetch(API + "/api/deco/" + accion, {method: "POST", headers: {"Content-Type": "application/json", "X-Jarvis": "1"}, body: JSON.stringify(cuerpo || {})});
+    const d = await r.json();
+    if (d.error) { aviso(d.error); return null; }
+    if (d.deco) pintarDeco(d.deco);
+    return d;
+  } catch (e) {
+    aviso("JARVIS no responde: abre Termux un momento y vuelve.");
+    return null;
+  } finally {
+    teleOcupada--;
+    if (boton) setTimeout(() => boton.classList.remove("pulsado"), 250);
+  }
+}
+function pintarDeco(d) {
+  if (!d) return;
+  const t = !d.instalado ? "FALTA INSTALAR" : !d.emparejado ? "SIN EMPAREJAR" : d.conectado ? "CONECTADO" : "LISTO";
+  $("estadoDeco").textContent = "DECO YOIGO · " + t;
+  $("decoEmparejar").hidden = !d.instalado || (d.emparejado && $("cajaCodigo").hidden);
+}
+document.querySelectorAll("[data-tecla]").forEach(b => b.addEventListener("click", () => {
+  const t = b.dataset.tecla;
+  if (mandoADeco && TECLAS_DECO.has(t) && !b.dataset.soloTele) pedirDeco("tecla", {tecla: t}, b);
+  else pedirTele("tecla", {tecla: t}, b);
+}));
+$("decoEmparejar").addEventListener("click", async (e) => {
+  const btn = e.currentTarget;
+  aviso("Mira la tele: el deco de Yoigo va a enseñar un código");
+  const d = await pedirDeco("emparejar", {}, btn);
+  if (d) { $("cajaCodigo").hidden = false; $("codigoDeco").value = ""; $("codigoDeco").focus(); }
+});
+$("decoEnviar").addEventListener("click", async (e) => {
+  const d = await pedirDeco("codigo", {codigo: $("codigoDeco").value}, e.currentTarget);
+  if (d) { $("cajaCodigo").hidden = true; aviso("¡Emparejado! JARVIS ya maneja el deco de Yoigo"); }
+});
 $("teleEncender").addEventListener("click", (e) => { aviso("Encendiendo la tele…"); pedirTele("encender", {}, e.currentTarget).then(d => { if (d) aviso(d.estado === "on" ? "Tele encendida" : "La tele no ha contestado: revisa «Encendido con móvil»"); }); });
 $("teleApagar").addEventListener("click", (e) => pedirTele("apagar", {}, e.currentTarget).then(d => { if (d) aviso("Tele apagada"); }));
 $("teleVincular").addEventListener("click", (e) => { aviso("Mira la tele y acepta el aviso con el mando (tienes 30 segundos)"); pedirTele("vincular", {}, e.currentTarget).then(d => { if (d) aviso("¡Listo! JARVIS ya puede manejar la tele"); }); });
@@ -613,7 +665,7 @@ setInterval(leerTele, 4000);
 $("apagarTodo").addEventListener("click", (e) => mandar("/api/todo", {encender: false}, e.currentTarget, "Apagar todo"));
 pintarLuces();
 // ---------- Actualización automática (solo en la app instalada) ----------
-const VERSION = "2026-12-22.4";
+const VERSION = "2026-12-22.5";
 async function comprobarVersion() {
   if (location.protocol !== "https:") return;
   try {
